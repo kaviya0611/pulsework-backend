@@ -69,9 +69,9 @@ const startServer = async () => {
 
     console.log("MongoDB Connected Successfully!");
 
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
+    app.listen(PORT, "0.0.0.0", () => {
+  console.log(`PulseWorks API running on port ${PORT}`);
+   });
   } catch (error) {
     console.error("MongoDB Connection Failed:");
     console.error(error);
