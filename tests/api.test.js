@@ -102,4 +102,82 @@ describe('PulseWorks AI API Tests', () => {
     expect(res.body.totalTasks).toBe(6);
   });
 
+  // Frontend Auth & Tasks CRUD
+  test('Frontend auth/login, auth/me, and tasks CRUD', async () => {
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'demo@college.edu',
+        password: 'pulseworks123'
+      });
+
+    expect(login.statusCode).toBe(200);
+    expect(login.body.token).toBeTruthy();
+    expect(login.body.workspace).toBeDefined();
+
+    const token = login.body.token;
+
+    const me = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`);
+    expect(me.statusCode).toBe(200);
+    expect(me.body.user.email).toBe('demo@college.edu');
+
+    const createRes = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'Verify end-to-end build',
+        description: 'Run tests and build frontend',
+        status: 'To do',
+        priority: 'High',
+        dueDate: '2026-12-10'
+      });
+    expect(createRes.statusCode).toBe(201);
+    const taskId = createRes.body.task.id;
+
+    const patchRes = await request(app)
+      .patch(`/api/tasks/${taskId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'Doing' });
+    expect(patchRes.statusCode).toBe(200);
+    expect(patchRes.body.task.status).toBe('Doing');
+
+    const delRes = await request(app)
+      .delete(`/api/tasks/${taskId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(delRes.statusCode).toBe(200);
+    expect(delRes.body.ok).toBe(true);
+  });
+
+  test('Workspace settings, activity, and admin member update', async () => {
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'demo@college.edu',
+        password: 'pulseworks123'
+      });
+    const token = login.body.token;
+
+    const wsRes = await request(app)
+      .patch('/api/workspace')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'PulseWorks Lab', environment: 'staging' });
+    expect(wsRes.statusCode).toBe(200);
+    expect(wsRes.body.workspace.name).toBe('PulseWorks Lab');
+
+    const actRes = await request(app)
+      .get('/api/activity')
+      .set('Authorization', `Bearer ${token}`);
+    expect(actRes.statusCode).toBe(200);
+    expect(actRes.body.activities.length).toBeGreaterThan(0);
+
+    const memberRes = await request(app)
+      .patch('/api/admin/members/u-2')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ role: 'Editor' });
+    expect(memberRes.statusCode).toBe(200);
+    expect(memberRes.body.member.role).toBe('Editor');
+  });
+
 });
