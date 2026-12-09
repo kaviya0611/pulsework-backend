@@ -819,10 +819,11 @@ export function createAppServer() {
   return server;
 }
 
+const HOST = process.env.HOST || '0.0.0.0';
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const server = createAppServer();
-  server.listen(PORT, '127.0.0.1', () => {
-    console.log(`PulseWorks AI running at http://127.0.0.1:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`PulseWorks AI running at http://${HOST}:${PORT}`);
   });
 }
