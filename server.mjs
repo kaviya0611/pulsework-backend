@@ -820,9 +820,16 @@ export function createAppServer() {
 }
 
 const HOST = process.env.HOST || '0.0.0.0';
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain =
+  process.argv[1] &&
+  fs.realpathSync(path.resolve(process.argv[1])) ===
+    fs.realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const server = createAppServer();
+  server.on('error', (err) => {
+    console.error('Server failed to start:', err);
+    process.exit(1);
+  });
   server.listen(PORT, HOST, () => {
     console.log(`PulseWorks AI running at http://${HOST}:${PORT}`);
   });
